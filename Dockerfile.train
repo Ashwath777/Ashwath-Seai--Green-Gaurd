@@ -1,0 +1,41 @@
+FROM nvidia/cuda:11.8.0-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-dev python3-pip \
+    libgl1-mesa-glx libglib2.0-0 libxcb1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 1
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1
+
+WORKDIR /app
+
+# Install training dependencies
+RUN pip install --upgrade pip
+RUN pip install tensorflow==2.15.0 \
+    "numpy<2.0.0" \
+    efficientnet \
+    albumentations \
+    kaggle \
+    plotly \
+    seaborn \
+    scikit-learn \
+    opencv-python-headless \
+    tf2onnx \
+    onnx \
+    onnxruntime-gpu \
+    pandas \
+    matplotlib \
+    jupyter \
+    nbconvert \
+    ipykernel
+
+COPY . .
+
+# Ensure output directories exist
+RUN mkdir -p backend/models model_repo/plant_disease/1
+
+CMD ["bash", "train_and_export.sh"]
